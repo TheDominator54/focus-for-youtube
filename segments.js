@@ -22,3 +22,44 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   segmentsFor(message.videoId).then(respond, () => respond([]));
   return true;
 });
+
+// Chrome invalidates content scripts after an extension update, but leaves
+// their DOM in open tabs. Only install scripts where no listener responds.
+const connecting = new Set();
+async function connectTab(tabId) {
+  if (connecting.has(tabId)) return;
+  connecting.add(tabId);
+  const target = {tabId};
+  try {
+    const connected = await chrome.tabs.sendMessage(tabId, {type: "refreshFocusSettings"}, {frameId: 0})
+      .catch(() => false);
+    if (connected) return;
+
+    const [probe] = await chrome.scripting.executeScript({
+      target, func: () => ({
+        loaded: typeof observeFocusSettings === "function",
+        existing: !!document.getElementById("focus-navigation")
+      })
+    });
+    if (!probe || probe.result.loaded) return;
+    const documentTarget = {tabId, documentIds: [probe.documentId]};
+    for (const script of chrome.runtime.getManifest().content_scripts) {
+      // The main-world playback listeners survive an extension reload.
+      if (script.world === "MAIN" && probe.result.existing) continue;
+      if (script.css) await chrome.scripting.insertCSS({target: documentTarget, files: script.css});
+      await chrome.scripting.executeScript({
+        target: documentTarget, files: script.js, world: script.world || "ISOLATED"
+      });
+    }
+  } finally {
+    connecting.delete(tabId);
+  }
+}
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message.type !== "connectFocusTabs" || sender.url !== chrome.runtime.getURL("settings.html")) return;
+  chrome.tabs.query({url: "https://www.youtube.com/*", discarded: false})
+    .then(tabs => Promise.allSettled(tabs.map(tab => connectTab(tab.id))))
+    .then(() => respond(true));
+  return true;
+});

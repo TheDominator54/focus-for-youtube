@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Focus for YouTube",
-  "version": "0.1.14",
+  "version": "0.1.29",
   "description": "A six-column video feed, an edge-to-edge player, and quiet sponsor skipping.",
   "host_permissions": [
+    "https://www.youtube.com/*",
     "https://sponsor.ajay.app/*"
   ],
   "background": {
-    "service_worker": "segments.js"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
@@ -29,6 +30,8 @@
         "youtube.css"
       ],
       "js": [
+        "settings.js",
+        "navigation.js",
         "youtube.js"
       ]
     }
@@ -38,5 +41,13 @@
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "settings.html",
+    "default_title": "Focus settings"
   }
 }

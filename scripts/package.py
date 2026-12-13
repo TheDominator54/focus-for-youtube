@@ -7,6 +7,7 @@ root = Path(__file__).resolve().parent.parent
 manifest = json.loads((root / "manifest.json").read_text())
 files = {"manifest.json", "NOTICE.md", manifest["background"]["service_worker"]}
 files.update(manifest["icons"].values())
+files.update({manifest["action"]["default_popup"], "popup.js", "segments.js"})
 for script in manifest["content_scripts"]:
     files.update(script.get("css", []))
     files.update(script.get("js", []))

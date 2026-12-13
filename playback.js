@@ -221,12 +221,13 @@
     if (scrubbing && scrubPointer != null) return;
     const now = video.currentTime;
     if (manualSeek && (manualSeek.video !== video || manualSeek.id !== videoId ||
-        !segments.some(({range: [start, stop]}) =>
+        !segments.some(({range: [start, stop], markOnly}) => !markOnly &&
           start <= manualSeek.time && manualSeek.time < stop && start <= now && now < stop))) {
       manualSeek = null;
     }
     let end = now;
-    for (const {range: [start, stop]} of segments) {
+    for (const {range: [start, stop], markOnly} of segments) {
+      if (markOnly) continue;
       if (start > end) break;
       if (manualSeek && start <= manualSeek.time && manualSeek.time < stop) continue;
       end = Math.max(end, stop);
