@@ -32,6 +32,8 @@ html[data-focus-header]:is([data-focus-autohide], [data-focus-hideplaying][data-
 }
 html[data-focus-autohide]:not([data-focus-reveal]) #masthead-container:not(:focus-within, :has(:popover-open)) {
   transform: translateY(-100%) !important;
+  /* The search dropdown overflows the header and would stay on screen. */
+  visibility: hidden;
 }
 html[data-focus-hideplaying][data-focus-playing] #masthead-container,
 html:not([data-focus-profile]) ytd-masthead :is(#avatar-btn, ytd-topbar-menu-button-renderer:has(#avatar-btn)),
@@ -49,6 +51,9 @@ html[data-focus-header] {
     padding-right: 0 !important;
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) clamp(25%, 100% - 920px, 700px) minmax(0, 1fr);
+    /* Pin the row so an open search dropdown can't grow it and shift the nav. */
+    grid-template-rows: var(--ytd-masthead-height, 56px);
+    height: var(--ytd-masthead-height, 56px) !important;
     align-items: center;
   }
   & ytd-masthead #start {
@@ -63,6 +68,7 @@ html[data-focus-header] {
     width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
+    align-self: safe center;
   }
   & ytd-masthead #center :is(ytd-searchbox, yt-searchbox, yt-searchbox-view-model) {
     width: 100% !important;
