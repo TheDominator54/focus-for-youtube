@@ -179,9 +179,9 @@ ytd-browse:is([page-subtype="home"], [page-subtype="channels"], [page-subtype="s
 }
 ytd-browse[page-subtype="channels"] > :is(#header, #page-header-portal-channels) { display: none !important; }
 
-html[data-focus-watched][data-focus-partial] :is(ytd-browse, ytd-search) [data-focus-unknown-progress],
-html[data-focus-watched] :is(ytd-browse, ytd-search) [data-focus-watched-card],
-html[data-focus-partial] :is(ytd-browse, ytd-search) [data-focus-partial-card],
+html[data-focus-watched][data-focus-partial] :is(ytd-browse:not([page-subtype="history"]), ytd-search) [data-focus-unknown-progress],
+html[data-focus-watched] :is(ytd-browse:not([page-subtype="history"]), ytd-search) [data-focus-watched-card],
+html[data-focus-partial] :is(ytd-browse:not([page-subtype="history"]), ytd-search) [data-focus-partial-card],
 html[data-focus-duration] :is(ytd-browse, ytd-search) :is(
   ytd-thumbnail-overlay-time-status-renderer[overlay-style="DEFAULT"],
   .yt-badge-shape--thumbnail-default, .ytBadgeShapeThumbnailDefault,
